@@ -4,11 +4,11 @@
     "url": "https://github.com/wizhut/kyori/issues"
   },
   "dependencies": {
-    "@wizhut_tech/wizjs": "0.2.1"
+    "@wizhut_tech/wizjs": "0.3.0"
   },
   "description": "A library that focuses on edit distance and similarity algorithms for string",
   "devDependencies": {
-    "tap": "21.7.5"
+    "tap": "21.8.1"
   },
   "engines": {
     "node": ">=14.13.0"
