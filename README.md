@@ -377,9 +377,8 @@ the maintainer answers them, usually within a few days, but there is no
 service level and no guaranteed response time. Pull requests are welcome:
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to report a problem, propose a
 change, run the tests (`npm test`) and how releases are cut. The ranking
-method's rules and constants are measured in a separate research tree,
-[wizhut/kyori-research](https://github.com/wizhut/kyori-research), before
-they ship.
+method's rules and constants are measured before they ship; the evaluation,
+with its data and results, is in [`evaluation/`](evaluation/).
 
 # License and usage
 

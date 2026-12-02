@@ -1,0 +1,21 @@
+{
+  "name": "kyori-evaluation",
+  "private": true,
+  "description": "Similarity, distance and ranking evaluation of @wizhut_tech/kyori against research baselines and the typeahead libraries",
+  "scripts": {
+    "eval": "node eval/run.js --dimension all",
+    "eval:similarity": "node eval/similarity/harness.js",
+    "eval:distance": "node eval/distance/harness.js",
+    "eval:ranking": "node eval/ranking/harness.js",
+    "eval:ranking:rules": "node eval/ranking/harness-rules.js",
+    "eval:significance": "node eval/significance.js",
+    "eval:efficiency": "node --expose-gc eval/efficiency.js",
+    "eval:profile-fold": "node --expose-gc eval/profile-fold.js"
+  },
+  "dependencies": {
+    "@wizhut_tech/kyori": "0.8.0",
+    "fuse.js": "7.5.0",
+    "fuzzysort": "4.0.2",
+    "match-sorter": "8.3.1"
+  }
+}
