@@ -21,13 +21,42 @@ Every method exposes the same three functions:
 | `distance(a, b)` | edit / cognitive cost | **lower** is better |
 | `rank(query, candidates)` | order a pool for a query | returns `{ term, score }[]` |
 
-Competitors derive the dual where needed (`distance ≈ 1 − similarity` for
-Jaro-Winkler; `similarity ≈ 1 − distance / maxLen` for edit metrics).
-Kyori keeps them **conceptually separate**: `distance` is the autocomplete /
-ranking cost; `similarity` is token-set Jaccard resemblance after fold. The
-cost's last rule also reads words, but from the typed side only, with a typo
-tolerance, ranked below every typed-prefix match; neither function is
-derived from the other.
+### Why three functions, and what happens if you pick the wrong one
+
+The three answer different questions. A **distance** counts the operations
+that turn one string into the other; lower is better. A **similarity** says
+what share of the two agrees; higher is better, and identical strings score 1.
+A **rank** puts a list of candidates in order for a query, and an order owes
+nothing to the metric axioms: it only has to be right. Metric libraries
+usually ship the first two for each metric (RapidFuzz does) and leave the
+third to the caller; here all three are the contract, so a metric can be
+swapped without touching the code around it.
+
+For the classic metrics the first two are duals, and each derives the other
+(`distance ≈ 1 − similarity` for Jaro-Winkler; `similarity ≈ 1 − distance / maxLen`
+for the edit distances). Kyori's own method refuses the derivation, on purpose:
+
+- `kyori.distance` is a ranking cost, not a metric. It is not symmetric
+  (`distance('foo bar', 'foo')` is 14 and the reverse is 0), and it is 0 for
+  every candidate that begins with the typed text, so no resemblance can be
+  read off it.
+- `kyori.similarity` is a different function: the share of words the two
+  strings have in common (token Jaccard after fold, a word that starts a
+  word of the other string sharing the part it covers). It never looks
+  inside a word past its start, and it knows nothing about what was typed. The cost's last
+  rule also reads words, but from the typed side only, with a typo
+  tolerance and ranked below every typed-prefix match; neither function is
+  derived from the other.
+
+So pick the function by the question. Order a list with `rank`, or sort by
+`distance`; measure resemblance with `similarity`. The names are uniform, so
+nothing stops you sorting an autocomplete list by `kyori.similarity`, and the
+evaluation keeps that mistake as a row: on 11,607 held-out AmazonQAC prefixes
+it scores 0.372 in mean reciprocal rank against 0.404 for the cost, a loss of
+0.03 (see the [Wizhut Research report](https://research.wizhut.tech/labs/kyori)).
+The reverse mistake, reading `kyori.distance` as a resemblance score, has no
+row because it cannot be made to mean anything: every prefix match reads as
+identical.
 
 Invalid or ineligible inputs return `-1` from `distance` / `similarity`
 where that metric defines it (e.g. Hamming on unequal lengths). `rank`
@@ -339,6 +368,18 @@ kyori.distance(q, c)     // 0.3.0 — same behaviour, plus keyword-order
 `KyoriIndex.search` is unaffected: it still returns `{ term, score }[]`
 ordered best-first. Every other method gained `similarity`, `distance`, and
 `rank` without changing what it already returned.
+
+## Support and contributing
+
+Kyori is maintained by one person, on a best-effort basis. Bugs, questions
+and proposals go to [GitHub Issues](https://github.com/wizhut/kyori/issues);
+the maintainer answers them, usually within a few days, but there is no
+service level and no guaranteed response time. Pull requests are welcome:
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to report a problem, propose a
+change, run the tests (`npm test`) and how releases are cut. The ranking
+method's rules and constants are measured in a separate research tree,
+[wizhut/kyori-research](https://github.com/wizhut/kyori-research), before
+they ship.
 
 # License and usage
 
