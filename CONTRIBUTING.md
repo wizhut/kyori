@@ -48,11 +48,11 @@ historical API and is kept on purpose; please do not "fix" it.
 
 ## Changes to the Kyori ranking method
 
-The `kyori` method's rules and constants are evaluated in a separate research
-tree (<https://github.com/wizhut/kyori-research>) against public corpora
-before they ship. A proposal that changes the order `kyori.rank` produces is
-best raised as an issue first, with the cases it improves, so it can be
-measured there under the same protocol.
+The `kyori` method's rules and constants are evaluated against public corpora
+before they ship; the harness, its data and the results are in
+[`evaluation/`](evaluation/). A proposal that changes the order `kyori.rank`
+produces is best raised as an issue first, with the cases it improves, so it
+can be measured there under the same protocol.
 
 ## Tests and continuous integration
 

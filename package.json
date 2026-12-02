@@ -23,6 +23,9 @@
     "./indices/kyori": "./src/indices/kyori.js",
     "./package.json": "./package.json"
   },
+  "files": [
+    "src"
+  ],
   "homepage": "https://github.com/wizhut/kyori#readme",
   "keywords": [
     "string edit distance",
