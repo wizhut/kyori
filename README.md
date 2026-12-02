@@ -41,8 +41,9 @@ for the edit distances). Kyori's own method refuses the derivation, on purpose:
   every candidate that begins with the typed text, so no resemblance can be
   read off it.
 - `kyori.similarity` is a different function: the share of words the two
-  strings have in common (token Jaccard after fold). It never looks at
-  characters, and it knows nothing about what was typed. The cost's last
+  strings have in common (token Jaccard after fold, a word that starts a
+  word of the other string sharing the part it covers). It never looks
+  inside a word past its start, and it knows nothing about what was typed. The cost's last
   rule also reads words, but from the typed side only, with a typo
   tolerance and ranked below every typed-prefix match; neither function is
   derived from the other.
@@ -51,8 +52,8 @@ So pick the function by the question. Order a list with `rank`, or sort by
 `distance`; measure resemblance with `similarity`. The names are uniform, so
 nothing stops you sorting an autocomplete list by `kyori.similarity`, and the
 evaluation keeps that mistake as a row: on 11,607 held-out AmazonQAC prefixes
-it scores 0.271 in mean reciprocal rank against 0.404 for the cost, a loss of
-0.13 (see the [Wizhut Research report](https://research.wizhut.tech/labs/kyori)).
+it scores 0.372 in mean reciprocal rank against 0.404 for the cost, a loss of
+0.03 (see the [Wizhut Research report](https://research.wizhut.tech/labs/kyori)).
 The reverse mistake, reading `kyori.distance` as a resemblance score, has no
 row because it cannot be made to mean anything: every prefix match reads as
 identical.

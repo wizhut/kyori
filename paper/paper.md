@@ -17,7 +17,7 @@ authors:
 affiliations:
   - name: Wizhut, Athens, Greece
     index: 1
-date: 16 November 2026
+date: 2 December 2026
 bibliography: paper.bib
 ---
 
@@ -195,7 +195,7 @@ available only to the most popular completion.
 
 The evidence of use is the author's own research. The library has
 been on npm since October 2024, through 24 versions to 0.8.0, with about
-860 registry downloads in the month to 20 October 2026; the repository
+240 registry downloads in November 2026; the repository
 has been public since September 2024 with its tests run on every push,
 one author and no external contributors yet. Each of the method's eight
 versions was measured by the evaluation tree, the last confirmed once on
@@ -216,11 +216,11 @@ January 2025 (0.1.1), modelled on Talisman [@plique2020], whose
 Damerau–Levenshtein it wrapped and whose tests it followed. AI
 assistance began in May 2026 and reached the code with release 0.2.0 in
 August 2026: Anthropic's Claude
-models through Claude Code, and the Cursor and Google Antigravity agents,
+Code (Opus 4.7, 5, 5.5; Fable 5.1), and the Cursor and Google Antigravity agents,
 contributed the native metrics that replaced Talisman, refactoring, test
 scaffolding, documentation and the release workflow, and in the evaluation tree the harness,
-baselines, corpus adaptations, significance tests and efficiency benchmark. This manuscript was
-drafted by Claude Fable 5.1 in Claude Code and revised by the author. The problem framing, the three-contract
+baselines, corpus adaptations, significance tests and efficiency benchmark. Fable 5.1
+drafted this manuscript, Opus 5.5 and Fable 5.2 updated it, and the author revised it. The problem framing, the three-contract
 design, the four rules and their constants, the evaluation protocol and the
 reading of every result are the author's decisions. The author reviewed,
 ran and edited every AI-assisted output; every number here is produced by
