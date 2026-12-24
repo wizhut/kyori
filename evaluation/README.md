@@ -5,8 +5,8 @@ The evaluation behind the numbers in the paper (`paper/paper.md` on the
 generators that adapt the corpora, the significance tests, the efficiency
 benchmark, the data they read and the results.
 
-It measures `@wizhut_tech/kyori` 0.8.0 as published on npm, the same code as
-tag `v0.8.0` of this repository. This folder is not part of the npm package.
+It measures `@wizhut_tech/kyori` 0.9.0 as published on npm, the same code as
+tag `v0.9.0` of this repository. This folder is not part of the npm package.
 
 Three dimensions, **similarity**, **distance** and **ranking**, are each
 scored through the matching function of the library, against baselines that

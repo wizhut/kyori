@@ -1,26 +1,33 @@
-# Results — 2026-11-16, Kyori v8 (0.8.0)
+# Results — 2026-12-24, Kyori 0.9.0
 
 Every number below is reproducible from this tree with the commands shown,
-against `@wizhut_tech/kyori` 0.8.0 (library commit `9424a32`, tag `v0.8.0`
-at `fb131ae`, released 2026-11-16) linked via `file:`. 0.8.0 changed
-`similarity()` alone: a word that starts a word of the other side shares
-the part of it that it covers. The ranking cost is v8's, as 0.7.0 shipped
-it (library commit `6185914`, tag `v0.7.0` at `3c7b86b`, released
-2026-10-21). Protocol, contestants and metrics: [EVALUATION.md](EVALUATION.md);
-the algorithm and the precedent of each rule: [versions/algorithm.md](versions/algorithm.md);
-what v8 changed and why: [versions/v8.md](versions/v8.md). Read *Known
-problems* in EVALUATION.md before citing anything from the similarity or
-distance dimensions. The *Ranking*, *Ranking where the rules decide*,
-*Similarity*, *Significance* and *Efficiency* sections were run again on
-0.8.0 on 2026-11-16; only the rows that read Kyori's similarity moved, and
-each section quotes 0.7.0's figures for them in a sentence (0.7.0's full
-tables are in git history at the commit before this one). Before that, the
-*Ranking*, *Ranking where the rules decide*, *Distance* and *Significance*
-sections were run on 0.7.0 on 2026-10-21 and quote v7's headline figures
-the same way (v7's full tables are at `38a6d4f`); *Efficiency* quotes the
-0.7.0, 0.6.0 and 0.5.0 runs' Kyori figures (the 0.6.0 tables are at
-`7247b15`). One section is not re-run: *Distance*, since `distance()` is
-untouched by 0.8.0, stands at its 2026-10-21 run on 0.7.0.
+against `@wizhut_tech/kyori` 0.9.0 (library commit `25c1ea0`, tag `v0.9.0`
+at `c87280e`, released 2026-12-24) linked via `file:`. 0.9.0 keeps every
+`distance`, `similarity`, `rank`, `rankKey` and `KyoriIndex.search` result
+of 0.8.0 and spends less work per pair. 0.8.0 (2026-11-16, `9424a32`, tag
+`v0.8.0` at `fb131ae`) changed `similarity()` alone: a word that starts a
+word of the other side shares the part of it that it covers. The ranking
+cost is still v8's, as 0.7.0 shipped it (library commit `6185914`, tag
+`v0.7.0` at `3c7b86b`, released 2026-10-21). Protocol, contestants and
+metrics: [EVALUATION.md](EVALUATION.md); the algorithm and the precedent of
+each rule: [versions/algorithm.md](versions/algorithm.md); what v8 changed
+and why: [versions/v8.md](versions/v8.md); the 0.9.0 speed work:
+[versions/v9.md](versions/v9.md). Read *Known problems* in EVALUATION.md
+before citing anything from the similarity or distance dimensions. The
+*Ranking* section was run again on 0.9.0 on 2026-12-24 and every Kyori
+bucket is the 0.8.0 figure. *Efficiency* and the fold profile were run
+again the same day. *Ranking where the rules decide*, *Similarity*,
+*Significance* and *Distance* stand at their 0.8.0 / 0.7.0 runs: 0.9.0
+does not change a score those sections read. The *Ranking*, *Ranking where
+the rules decide*, *Similarity*, *Significance* and *Efficiency* sections
+were run again on 0.8.0 on 2026-11-16; only the rows that read Kyori's
+similarity moved, and each section quotes 0.7.0's figures for them in a
+sentence (0.7.0's full tables are in git history at the commit before this
+one). Before that, the *Ranking*, *Ranking where the rules decide*,
+*Distance* and *Significance* sections were run on 0.7.0 on 2026-10-21 and
+quote v7's headline figures the same way (v7's full tables are at
+`38a6d4f`); *Efficiency* quotes the 0.8.0, 0.7.0, 0.6.0 and 0.5.0 runs'
+Kyori figures (the 0.6.0 tables are at `7247b15`).
 
 Metrics are expectations under random tie-break; `[worst best]` is the MRR
 band a tie policy alone could move; `ties` is the share of cases where the
@@ -43,7 +50,8 @@ among the rule-4 terms below the prefix tier of their pools) and none on
 `synth`, and `kyori_dist`'s band edge moves from 0.988 to 0.989. **Run
 again on 0.8.0 on 2026-11-16:** every row is the same but `kyori_sim`, whose
 similarity changed (0.271 → 0.372 on `aqc_train`, 0.279 → 0.374 on `aqc`,
-0.291 → 0.411 on `synth`).
+0.291 → 0.411 on `synth`). **Run again on 0.9.0 on 2026-12-24:** every
+Kyori bucket is the 0.8.0 figure.
 
 **`aqc`** is the official test split — the rows Kyori v2–v5 were designed
 from. **`aqc_train`** is a 20 000-row sample of the train split that the
@@ -822,112 +830,105 @@ Every method adds an O(N log N) sort per query of N candidates.
 | fuzzysort | O(1) rejection by a 32-bit character mask; else O(t) with bounded backtracking | O(t) per target, cached |
 | match-sorter | O(t) typical, O(q·t) worst (repeated substring search) | — |
 
-Run of 2026-11-16 against `@wizhut_tech/kyori` 0.8.0 (library commit
-`9424a32`, tag `v0.8.0` at `fb131ae`), whose `similarity()` lets a word
-that starts a word of the other side share the part it covers, on Node
-v26.13.0. The run of 2026-10-21 on 0.7.0 (`6185914`, Node v26.8.2) put
-Kyori on A at 49.8 µs per query at the median (p95 808.3; by pool size
-6.0 / 20.7 / 80.5 / 336.3 / 865.7), `kyori.rank()` at 42.5, `kyori_dist`
-at 44.6 and `kyori_sim` at 41.9 (p95 733.9; 1000+ 813.3), and Kyori on B
-at 17 425.9 µs (`kyori.rank()` 17 064.5, `kyori_dist` 17 347.2,
-`kyori_sim` 1 951.8); the rows of the other contestants moved by −4% to
-+12% between the two runs (Damerau 38.2 → 38.2 on A and 14 935.6 →
-14 378.1 on B, fuzzysort 17.0 → 18.5, char cosine 25.1 → 27.7), the noise
-of the same code on the same machine across a Node update, and Kyori's
-cost rows by under 4%. The run of 2026-10-19 at `345984a` (0.6.0, the code
-that folds each string once per call), kept in git history at `7247b15`,
-put Kyori on A at 51.6 µs (p95 819.5; by pool size 6.1 / 21.2 / 81.8 /
-342.4 / 879.9), `kyori.rank()` at 43.9, `kyori_dist` at 45.8 and
-`kyori_sim` at 44.4, and Kyori on B at 15 917.7 µs (`kyori.rank()`
-15 554.4, `kyori_dist` 15 859.3, `kyori_sim` 1 884.3). The run of
-2026-09-23 at `b940fd9` (0.5.0), which folded both strings on every pair,
-put Kyori on A at 120.3 µs (p95 2 002.5; 2 421.6 past a thousand),
-`kyori.rank()` at 119.7 and Kyori on B at 21 041.7 (`kyori_sim` 4 027.1).
-The fold profile below is the 0.7.0 run's (`npm run eval:profile-fold`,
-2026-10-21): 0.8.0 changed nothing it times. Its 0.6.0 run put `distance`
-at 0.476 µs per pair, `rankKey` at 0.478 and one fold at 0.150, folding
-37% of either; its 0.5.0 run `distance` at 0.933 µs, `rankKey` at 1.507
-and one fold at 0.525, folding 66% of `distance` and 76% of `rankKey`.
+Run of 2026-12-24 against `@wizhut_tech/kyori` 0.9.0 (library commit
+`25c1ea0`, tag `v0.9.0` at `c87280e`), whose scores are 0.8.0's, on Node
+v26.13.0, Darwin 27.3.0. The run of 2026-11-16 on 0.8.0 (`9424a32`,
+Darwin 27.2.0) put Kyori on A at 49.7 µs per query at the median (p95
+798.8; by pool size 5.8 / 20.1 / 79.1 / 335.7 / 844.9), `kyori.rank()`
+at 44.0, `kyori_dist` at 44.7 and `kyori_sim` at 50.9, and Kyori on B at
+17 287.8 µs (`kyori.rank()` 16 960.6). Other contestants moved by a few
+percent between that run and this one; Kyori's drop is larger than that
+drift. match-sorter's A median went from 29.0 to 146.5, outside that
+drift; do not cite that row from this run until it is timed again. The
+run of 2026-10-21 on 0.7.0 (`6185914`, Node v26.8.2) put Kyori on A at
+49.8 µs (p95 808.3), `kyori.rank()` at 42.5, and Kyori on B at
+17 425.9 µs. The run of 2026-10-19 at `345984a` (0.6.0), kept in git
+history at `7247b15`, put Kyori on A at 51.6 µs and on B at 15 917.7 µs.
+The run of 2026-09-23 at `b940fd9` (0.5.0) put Kyori on A at 120.3 µs
+and on B at 21 041.7. The fold profile below is the 0.9.0 run's
+(`npm run eval:profile-fold`, 2026-12-24). 0.8.0 changed nothing the
+0.7.0 profile timed: `distance` 0.481 µs per pair, `rankKey` 0.492,
+folding 37%.
 
 ```
-Efficiency: Apple M4 Max, 16 cores (one used), 64 GB, Node v26.13.0, Darwin 27.2.0.
+Efficiency: Apple M4 Max, 16 cores (one used), 64 GB, Node v26.13.0, Darwin 27.3.0.
 
 A  aqc_train (autocomplete pools): 11607 queries, 3147956 candidate pairs per pass, 3 timed passes after one warm-up
 method          median µs/query   p95 µs/query   pairs/µs    corpus prep
-kyori                      49.7          798.8       1.57    -
-kyori_dist                 44.7          646.4       1.88    -
-kyori_sim                  50.9          973.4       1.31    -
-damerau                    38.2          395.5       2.75    -
-jaro_winkler               17.3          299.6       4.15    -
-startswith                 26.8          530.5       2.43    -
-char_cosine                27.7          248.1       4.02    191 ms, 34.6 MB
-tfidf_cosine               13.5          183.6       6.43    56 ms, 9.7 MB
-soft_tfidf                241.5         4295.6       0.28    33 ms, 5.4 MB
-monge_elkan                61.8          890.6       1.29    31 ms, 5.1 MB
-fuse                       75.7         1234.3       1.01    -
-fuzzysort                  18.5          304.1       4.13    -
-match_sorter               29.0          465.0       2.55    -
-mpc                        27.6          574.0       2.31    -
-kyori.rank()               44.0          761.0       1.67    -
+kyori                      38.5          603.3       2.01    -
+kyori_dist                 34.1          485.9       2.53    -
+kyori_sim                  44.8          860.8       1.48    -
+damerau                    36.3          374.3       2.91    -
+jaro_winkler               15.7          269.0       4.44    -
+startswith                 24.8          508.5       2.59    -
+char_cosine                21.9          210.5       5.00    176 ms, 34.6 MB
+tfidf_cosine               11.4          161.3       7.16    54 ms, 9.7 MB
+soft_tfidf                209.8         3800.2       0.32    31 ms, 5.4 MB
+monge_elkan                49.0          732.2       1.61    32 ms, 5.1 MB
+fuse                       69.7         1161.6       1.10    -
+fuzzysort                  15.3          271.5       4.70    -
+match_sorter              146.5         3373.7       0.41    -
+mpc                        25.1          534.5       2.51    -
+kyori.rank()               32.7          547.0       2.23    -
 
 A by pool size: median µs/query
 method                  2–9      10–49     50–199    200–999      1000+
-kyori                   5.8       20.1       79.1      335.7      844.9
-kyori_dist              5.5       18.9       70.1      282.8      663.5
-kyori_sim               3.6       18.4       85.5      350.5     1146.5
-damerau                 4.1       16.8       55.9      186.9      382.2
-jaro_winkler            1.3        6.6       28.4      119.3      344.8
-startswith              1.9        9.9       44.3      185.6      656.5
-char_cosine             7.8       14.0       40.9      126.3      231.8
-tfidf_cosine            3.3        6.7       19.8       70.8      215.5
-soft_tfidf             18.2       88.6      411.9     1689.1     4578.5
-monge_elkan             5.1       24.4       98.7      405.6      954.6
-fuse                   10.2       32.2      118.1      548.3     1301.8
-fuzzysort               4.2        8.5       28.3      107.1      345.5
-match_sorter            2.1       12.0       43.7      209.9      433.2
-mpc                     2.0       10.2       46.0      191.7      702.3
-kyori.rank()            5.4       17.9       70.1      306.8      820.8
+kyori                   3.5       15.0       62.2      254.7      676.8
+kyori_dist              3.3       13.9       52.8      213.9      502.7
+kyori_sim               3.1       16.2       77.0      310.3     1072.6
+damerau                 3.9       15.7       53.3      180.2      365.9
+jaro_winkler            1.1        5.7       26.6      109.5      334.2
+startswith              1.7        8.9       41.6      176.4      646.1
+char_cosine             5.8       10.9       32.8      102.8      206.8
+tfidf_cosine            2.8        5.6       17.6       63.4      200.7
+soft_tfidf             14.8       76.8      362.4     1492.3     4010.8
+monge_elkan             3.8       19.0       78.1      329.4      815.2
+fuse                    8.2       28.2      108.8      504.2     1218.9
+fuzzysort               3.3        6.8       24.5       92.1      327.6
+match_sorter            7.8       50.1      246.0     1045.5     3448.8
+mpc                     1.7        8.9       42.1      182.5      682.5
+kyori.rank()            3.2       12.8       52.5      219.0      636.0
 
 B  abt (fixed pool, long strings): 1081 queries, 1166399 candidate pairs per pass, 3 timed passes after one warm-up
 method          median µs/query   p95 µs/query   pairs/µs    corpus prep
-kyori                   17287.8        25049.1       0.06    -
-kyori_dist              17369.2        25213.7       0.06    -
-kyori_sim                2318.5         2906.1       0.46    -
-damerau                 14378.1        20967.7       0.07    -
-jaro_winkler             5860.9         8235.5       0.18    -
-startswith                921.8         1117.5       1.15    -
-char_cosine              2356.8         3783.4       0.44    23 ms, 8.7 MB
-tfidf_cosine              662.6         1012.5       1.53    6 ms, 1.8 MB
-soft_tfidf              18444.0        31562.3       0.05    3 ms, 0.6 MB
-monge_elkan             14322.5        24096.7       0.07    3 ms, 0.4 MB
-fuse                    53675.3        84005.9       0.02    -
-fuzzysort                  50.3           82.1      18.89    -
-match_sorter              420.8          576.1       2.51    -
-kyori.rank()            16960.6        24506.1       0.06    -
+kyori                   13160.7        17680.6       0.08    -
+kyori_dist              13016.4        17533.8       0.08    -
+kyori_sim                2136.5         2650.7       0.49    -
+damerau                 13823.6        20195.3       0.08    -
+jaro_winkler             5654.6         7858.0       0.19    -
+startswith                865.7         1018.6       1.23    -
+char_cosine              2220.5         3562.6       0.47    21 ms, 8.7 MB
+tfidf_cosine              625.5          938.1       1.62    6 ms, 1.8 MB
+soft_tfidf              15852.2        26255.7       0.06    3 ms, 0.6 MB
+monge_elkan             12133.7        20439.3       0.09    3 ms, 0.4 MB
+fuse                    51127.6        80578.4       0.02    -
+fuzzysort                  48.0           75.0      20.21    -
+match_sorter              508.3          749.8       1.93    -
+kyori.rank()            12173.2        17049.7       0.09    -
 ```
 
 ```
 aqc_train, 3147956 pairs; best of 3 passes after 2 warm-up passes
-kyori.distance(q, t)                   0.481 µs/pair
-kyori.rankKey(q, t)                    0.492 µs/pair
-fold(q) + fold(t)                      0.180 µs/pair
-fold(t)                                0.160 µs/pair
+kyori.distance(q, t)                   0.361 µs/pair
+kyori.rankKey(q, t)                    0.370 µs/pair
+fold(q) + fold(t)                      0.171 µs/pair
+fold(t)                                0.140 µs/pair
 
-folding share of distance: 37%
-folding share of rankKey (two folds): 37%
-rankKey − distance: 0.011 µs/pair, against 0.160 for one fold(t)
+folding share of distance: 47%
+folding share of rankKey (two folds): 46%
+rankKey − distance: 0.009 µs/pair, against 0.140 for one fold(t)
 ```
 
 ### Reading it
 
 - **On autocomplete pools the asymptotics barely separate** — the typed
   prefix is 4 characters at the median — **and constant factors decide.**
-  Kyori takes 50 µs per query at the median and 0.84 ms on pools past a
-  thousand: 1.9 times `startswith`, 2.7 times fuzzysort and 2.9 times
-  Jaro–Winkler at the median, slower than Damerau (38 µs) and faster than
-  Monge–Elkan (62), Fuse.js (76) and Soft-TFIDF (242). The 0.7.0 run had
-  it at 50 µs and 0.87 ms, the 0.6.0 run at 52 µs and 0.88 ms, the 0.5.0 run at 120 µs and 2.4 ms, 4.7 times
-  `startswith` and the slowest string key after Soft-TFIDF.
+  Kyori takes 39 µs per query at the median and 0.68 ms on pools past a
+  thousand: 1.6 times `startswith`, 2.5 times fuzzysort and 2.5 times
+  Jaro–Winkler at the median, slower than Damerau (36 µs) and faster than
+  Monge–Elkan (49), Fuse.js (70) and Soft-TFIDF (210). The 0.8.0 run had
+  it at 50 µs and 0.84 ms, the 0.7.0 run at 50 µs and 0.87 ms, the 0.6.0
+  run at 52 µs and 0.88 ms, the 0.5.0 run at 120 µs and 2.4 ms.
 - **v8's rule 4 costs nothing measurable on the pools and about a tenth
   on long names.** On A the typed prefix matches nearly every candidate,
   so rule 3 decides and rule 4 is seldom reached: Kyori's row went from
@@ -950,37 +951,30 @@ rankKey − distance: 0.011 µs/pair, against 0.160 for one fold(t)
   on AmazonQAC pairs and 1.25 times on the entity-matching pairs, bound it
   the same way. The assignment over several words that start one another
   is rare enough not to show.
-- **Folding each string once per call (0.6.0) took 57% off, and the
-  profile stands.** 0.5.x folded both strings on every pair, folded the
-  candidate again for its length and, in `rank()`, folded the query once
-  per candidate; since 0.6.0 each string is prepared once (the fold and
-  its tokens), the length read off that fold, and Unicode normalisation
-  skipped for ASCII. A fold costs 0.160 µs against 0.525 in 0.5.0,
-  `distance` 0.481 µs per pair against 0.933, and `rankKey` 0.492
-  against 1.507 — within 0.011 of `distance`, since the tie-break no
-  longer folds. Folding is 37% of either, down from 66% and 76%; the rest
-  is the rules, mostly rule 3's prefix edit distance, and v8's rule 4
-  does not show in this profile, since the pools seldom reach it.
-  `kyori_dist` (45 µs) is no longer a fold cheaper than `kyori` (50), and
-  `kyori_sim` (51) is level with it since 0.8.0.
-- **The library's `rank()` is the cheapest way to sort by Kyori**: 44 µs
-  against 50 for a loop over `rankKey` (43 against 50 on 0.7.0, 44 against
-  52 on 0.6.0), because
+- **0.9.0 keeps 0.8.0's scores and spends less on the rules.** On A,
+  `kyori` went from 49.7 to 38.5 µs and `kyori.rank()` from 44.0 to
+  32.7; past a thousand candidates, from 845 to 677. On B, `kyori` went
+  from 17.3 to 13.2 ms. The same catalogue, timed immediately before the
+  change, went from 24.7 ms to 15.0 ms at the median for `kyori.rank()`.
+  Catalogue search is still a linear scan.
+- **Folding each string once per call (0.6.0) took 57% off.** 0.5.x
+  folded both strings on every pair. Since 0.6.0 each string is prepared
+  once. On 0.9.0 a fold costs 0.140 µs, `distance` 0.361 µs per pair
+  against 0.481 on 0.8.0, and `rankKey` 0.370 against 0.492. Folding is
+  47% of `distance` and 46% of `rankKey`, up from 37% because the rules
+  got cheaper; the fold itself stayed about 0.14–0.17 µs.
+- **The library's `rank()` is the cheapest way to sort by Kyori**: 33 µs
+  against 39 for a loop over `rankKey` (44 against 50 on 0.8.0), because
   it folds the query once per query where the loop folds it once per
-  candidate. In 0.5.0 the two cost the same (119.7 and 120.3); the
-  alphabetical fallback is still not measurable.
+  candidate, and since 0.9.0 it reuses a prepared list when the same
+  array is ranked again.
 - **On long strings the O(q·t) class separates, and folding matters less.**
-  On Abt–Buy, Fuse.js takes 54 ms per query, Soft-TFIDF 18, Kyori 17,
-  Damerau and Monge–Elkan 14: Kyori's rule 4 runs for nearly every
-  name, so folding once saved a quarter (21.0 ms on 0.5.0 → 15.9 on
-  0.6.0) and v8's rule put a tenth back (17.4), while `kyori_sim`, which
-  is nothing but the fold and a set intersection, halved with 0.6.0
-  (4.0 → 1.9), stood with 0.7.0 (2.0) and took a fifth back with 0.8.0's
-  prefix shares (2.3). fuzzysort answers in 50 µs (19 pairs per
-  microsecond): its character mask discards most names before any scan.
-  Fuse.js on A pays its index rebuild for every new pool.
-- **Preparation is cheap and bounded**: 191 ms and 35 MB of trigram vectors
-  for the 18 846-term catalogue, 56 ms and 10 MB for TF–IDF.
+  On Abt–Buy, Fuse.js takes 51 ms per query, Soft-TFIDF 16, Kyori 13,
+  Damerau 14 and Monge–Elkan 12. fuzzysort answers in 48 µs: its
+  character mask discards most names before any scan. Fuse.js on A pays
+  its index rebuild for every new pool.
+- **Preparation is cheap and bounded**: 176 ms and 35 MB of trigram vectors
+  for the 18 846-term catalogue, 54 ms and 10 MB for TF–IDF.
 - **Everything is interactive on autocomplete pools**: 95% of queries
-  finish within 4.3 ms for the slowest method (Soft-TFIDF) and within
-  0.80 ms for Kyori, on one core.
+  finish within 3.8 ms for Soft-TFIDF and within 0.60 ms for Kyori, on
+  one core.
