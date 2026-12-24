@@ -13,7 +13,7 @@
     "eval:profile-fold": "node --expose-gc eval/profile-fold.js"
   },
   "dependencies": {
-    "@wizhut_tech/kyori": "0.8.0",
+    "@wizhut_tech/kyori": "0.9.0",
     "fuse.js": "7.5.0",
     "fuzzysort": "4.0.2",
     "match-sorter": "8.3.1"
