@@ -68,3 +68,17 @@ t.test('indices/KyoriIndex search prefix before infix', (t) => {
     t.equal(ranked[2].term, 'cart');
     t.end();
 });
+
+
+t.test('indices/KyoriIndex lookup lists keep later-word and empty terms', (t) => {
+    const index = new KyoriIndex();
+
+    index.addMany(['margherita pizza', 'pizza pie', 'pizza', '', 'cart']);
+
+    t.equal(index.byFirstChar.get('m')[0], 0);
+    t.equal(index.byTokenChar.get('p').includes(0), true);
+    t.equal(index.byTokenChar.get('p').includes(1), true);
+    t.equal(index.search('pizza')[0].term, 'pizza');
+    t.equal(index.search('pizza').some((row) => row.term === 'margherita pizza'), true);
+    t.end();
+});

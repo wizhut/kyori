@@ -15,6 +15,15 @@ const { transliterate: tr } = require('../../common/transliterate.js');
 // collapsing whitespace runs, in one pass.
 const SEPARATORS = /[\s\-‐-—]+/g;
 
+// Prefix-edit rows, grown when a longer pair arrives and reused after that.
+// Ranking scores many pairs in one call; allocating three arrays per pair
+// was a measurable part of the 0.8.0 cost. JavaScript is single-threaded,
+// and this function does not call itself, so one set of rows is enough.
+let rowCap = 32;
+let prev2 = new Int32Array(rowCap);
+let prev = new Int32Array(rowCap);
+let curr = new Int32Array(rowCap);
+
 
 function fold(value) {
     if (isNil(value)) {
@@ -48,16 +57,29 @@ function prepare(value) {
  * Damerau-Levenshtein distance between the typed text and any prefix of the
  * candidate. Same recurrence as damerau_levensthein.distance; only prefixes of
  * up to |typed| + maxEdits characters can come within maxEdits, so the table
- * stops there. Three rows are allocated once and rotated (the transposition
- * term reads two rows back), and the final row is scanned for its minimum.
+ * stops there. Three rows are reused across calls and rotated (the
+ * transposition term reads two rows back), and the final row is scanned
+ * for its minimum.
  */
+function growRows(n) {
+    const need = n + 1;
+
+    if (need <= rowCap) {
+        return;
+    }
+
+    rowCap = need;
+    prev2 = new Int32Array(rowCap);
+    prev = new Int32Array(rowCap);
+    curr = new Int32Array(rowCap);
+}
+
+
 function prefixEditDistance(typed, text, maxEdits) {
     const m = typed.length;
     const n = Math.min(text.length, m + maxEdits);
 
-    let prev2 = new Int32Array(n + 1);
-    let prev = new Int32Array(n + 1);
-    let curr = new Int32Array(n + 1);
+    growRows(n);
 
     for (let j = 0; j <= n; j++) {
         prev[j] = j;
@@ -169,10 +191,20 @@ function distancePrepared(term, text) {
     const maxEdits = Math.floor(trTerm.length / 3);
 
     if (trTerm.length > 0 && trTerm[0] === trText[0]) {
-        const prefixDist = prefixEditDistance(trTerm, trText, maxEdits);
+        // An exact folded prefix is distance 0: the unread rest is free.
+        // Rule 1 already returned when the two folds are equal.
+        if (trText.startsWith(trTerm)) {
+            return 0;
+        }
 
-        if (prefixDist <= maxEdits) {
-            return prefixDist;
+        // A candidate shorter than the typed text by more than the
+        // allowance cannot meet rule 3, whatever the edit table says.
+        if (trTerm.length - trText.length <= maxEdits) {
+            const prefixDist = prefixEditDistance(trTerm, trText, maxEdits);
+
+            if (prefixDist <= maxEdits) {
+                return prefixDist;
+            }
         }
     }
 
@@ -198,7 +230,21 @@ function wordEdits(word, textTokens) {
     let best = word.length;
 
     for (let i = 0; i < textTokens.length && best > 0; i++) {
-        const d = prefixEditDistance(word, textTokens[i], best);
+        const token = textTokens[i];
+
+        if (token.startsWith(word)) {
+            return 0;
+        }
+
+        // A token shorter than the typed word by `best` or more cannot
+        // beat the best edit count already found.
+        if (word.length - token.length >= best) {
+            continue;
+        }
+
+        // Only a value strictly below `best` can change the result, so
+        // the table may stop at `best - 1`.
+        const d = prefixEditDistance(word, token, best - 1);
 
         if (d < best) {
             best = d;

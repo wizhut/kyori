@@ -36,15 +36,45 @@ function fn_rank_key(terms, text) {
 }
 
 
+// The last candidate list `rank()` prepared. Ranking the same array again
+// — a catalogue, a pool that did not change — folds each candidate once
+// instead of once per query. A caller who mutates that array in place
+// must pass a new array so the prepared forms are rebuilt.
+let rankedList = null;
+let rankedPrepared = null;
+
+
+function preparedCandidates(candidates) {
+    const list = Array.isArray(candidates) ? candidates : [];
+
+    if (list === rankedList && rankedPrepared !== null && rankedPrepared.length === list.length) {
+        return rankedPrepared;
+    }
+
+    const prepared = new Array(list.length);
+
+    for (let i = 0; i < list.length; i++) {
+        prepared[i] = prepare(list[i]);
+    }
+
+    rankedList = list;
+    rankedPrepared = prepared;
+
+    return prepared;
+}
+
+
 /**
  * Order candidates by distance, then length (shorter first), then the
- * alphabet. The query is folded once per call and each candidate once.
+ * alphabet. The query is folded once per call. Each candidate is folded
+ * once per list: ranking the same array again reuses the prepared forms.
  */
 function fn_rank(query, candidates) {
     const term = prepare(query);
+    const prepared = preparedCandidates(candidates);
 
-    return rankByKey(candidates, (candidate) => {
-        const text = prepare(candidate);
+    return rankByKey(candidates, (candidate, i) => {
+        const text = prepared[i];
         const score = distancePrepared(term, text);
 
         return { score, key: score + lengthTieBreak(text.text.length) };

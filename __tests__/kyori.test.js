@@ -340,3 +340,25 @@ t.test('kyori/rank() a rule-4 candidate never passes a typed-prefix one', (t) =>
     t.strictSame(ranked.map((r) => r.score), [0, 1, 1, 2, 2 + 6 + 4]);
     t.end();
 });
+
+
+t.test('kyori/distance() exact prefix and short candidate shortcuts keep 0.8.0 values', (t) => {
+    t.equal(kyori.distance('foo', 'foo bar'), 0);
+    t.equal(kyori.distance('abcdef', 'ab'), 14);
+    t.equal(kyori.distance('food', 'foo'), 1);
+    t.equal(kyori.distance('abcd', 'ab zz'), 9);
+    // longer than the initial 32-cell edit rows, so the buffers grow
+    t.equal(kyori.distance('abcdefghijklmnopqrstuvwxyz01234x', 'abcdefghijklmnopqrstuvwxyz0123456789'), 1);
+    t.end();
+});
+
+
+t.test('kyori/rank() reuses a prepared list without changing the order', (t) => {
+    const pool = ['margherita pizza', 'pizza', 'pizzeria menu', 'calzone'];
+    const first = kyori.rank('pizza', pool);
+    const second = kyori.rank('pizz', pool);
+
+    t.strictSame(first.map((r) => r.term), ['pizza', 'pizzeria menu', 'margherita pizza', 'calzone']);
+    t.strictSame(second, kyori.rank('pizz', pool.slice()));
+    t.end();
+});

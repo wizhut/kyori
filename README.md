@@ -224,6 +224,9 @@ kyori.rankKey('art', 'cart')     // 7.8
 
 `KyoriIndex.search` ranks stored terms with `kyori.rank` (by **distance**,
 lowest first; ties broken by length, shorter first, then lexicographically).
+`kyori.rank` folds a candidate list once and reuses those prepared forms
+when the same array is ranked again; pass a new array if you mutate the
+list in place.
 
 ```javascript
 const { KyoriIndex } = require('@wizhut_tech/kyori/indices/kyori');
@@ -237,6 +240,26 @@ index.search('art');
 //   { term: 'cart',   score: 7 }
 // ]
 ```
+
+## Upgrading from 0.8.x
+
+0.9.0 keeps every `kyori.distance`, `kyori.similarity`, `kyori.rank`,
+`kyori.rankKey` and `KyoriIndex.search` result of 0.8.0. The ranking
+tables on the held-out groups are the same to three decimals.
+
+What changed is the work per pair: an exact folded prefix returns 0
+without the edit table, rule 3 is skipped when the candidate is too
+short for the allowance, rule 4 returns 0 when a typed word starts a
+candidate word, and the prefix-edit rows are reused across pairs.
+`rank()` folds a candidate list once and reuses those prepared forms
+when the same array is ranked again; pass a new array if you mutate
+the list in place. `KyoriIndex` keeps lookup lists for a later skip;
+`search()` still scores every stored term.
+
+On the same machine as the 0.8.0 tables, catalogue `rank()` over
+18 846 terms went from 24.7 ms to 15.0 ms at the median, autocomplete
+pools from 44 µs to 33 µs, and Abt–Buy's long names from 17.0 ms to
+12.2 ms. Catalogue search is still a linear scan.
 
 ## Upgrading from 0.7.x
 
