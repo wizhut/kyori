@@ -1,9 +1,8 @@
 # Kyori evaluation
 
-The evaluation behind the numbers in the paper (`paper/paper.md` on the
-`joss` branch) and in the library's README: the harness, the baselines, the
-generators that adapt the corpora, the significance tests, the efficiency
-benchmark, the data they read and the results.
+The evaluation behind the numbers in the library's README: the harness,
+the baselines, the generators that adapt the corpora, the significance
+tests, the efficiency benchmark, the data they read and the results.
 
 It measures `@wizhut_tech/kyori` 0.9.0 as published on npm, the same code as
 tag `v0.9.0` of this repository. This folder is not part of the npm package.
@@ -21,7 +20,7 @@ Current tables, with their reading and caveats: [RESULTS.md](RESULTS.md).
 
 ## Run it
 
-The paper's runs used Node.js 26.13.
+The published runs used Node.js 26.13.
 
 ```bash
 cd evaluation
@@ -34,7 +33,7 @@ npm run eval:similarity
 npm run eval:distance
 npm run eval:ranking
 
-npm run eval:ranking -- --group aqc_train    # the held-out table of the paper (about 20 s)
+npm run eval:ranking -- --group aqc_train    # the held-out ranking table (about 20 s)
 npm run eval:similarity -- --group dblp_acm
 npm run eval:distance -- --group spell
 npm run eval:ranking:rules           # the four held-out groups where Kyori's rules decide (about 75 min)
@@ -85,7 +84,7 @@ tree, unchanged. Three things they mention are not published:
 - **Design notes.** `RESULTS.md` and `EVALUATION.md` point to `versions/` and
   `publications/`, the author's notes on each version of the method and the
   paper sources. The method is described in the library's
-  [README](../README.md) and in the paper.
+  [README](../README.md).
 - **The working tree's history.** Commit hashes quoted for earlier tables
   refer to that tree. Where `RESULTS.md` says the library is linked via
   `file:`, here it is installed from the registry; the code is the same.
