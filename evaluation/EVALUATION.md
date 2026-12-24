@@ -282,8 +282,8 @@ in response; these remain.
    (`publications/kyori.tex`): its numbers are `RESULTS.md`'s at library
    commit `b940fd9` (v7), it cites the precedent of every rule, and the
    hand groups are excluded from it. Retired 2026-09-28 (git history,
-   `b018583`) in favour of the JOSS paper in `publications/joss/`, which
-   carries the same numbers.
+   `b018583`). The JOSS draft that replaced it was rejected in pre-review
+   on 2026-12-16 and removed on 2026-12-24.
 
 8. **The QAC catalogues are closed.** Each catalogue is the evaluated rows'
    own distinct final searches, so every intended completion is in it and
